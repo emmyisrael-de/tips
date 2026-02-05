@@ -1,0 +1,479 @@
+import React, { useState } from 'react';
+import { Lightbulb, Heart, Users, Brain, Copy, Check, ChevronLeft, ChevronRight, Share2, Quote, Sparkles, Loader2, MessageSquarePlus } from 'lucide-react';
+
+const tipsData = [
+  {
+    id: 1,
+    category: 'emotional',
+    title: 'קבלת פנים אישית',
+    content: 'עמדו בכניסה לכיתה וברכו כל תלמיד ותלמיד בשמו ובחיוך. בחטיבת הביניים, תלמידים מרגישים לעיתים "שקופים" במעבר בין מורים רבים. רגע קטן של קשר אישי לפני שהשיעור מתחיל משדר: "אני רואה אותך, את/ה חשוב/ה לי".',
+    action: 'נסו השבוע לבחור כיתה אחת ולהתמיד בזה בכל שיעור.',
+    icon: <Heart className="w-6 h-6" />,
+    color: 'from-rose-100 to-rose-200',
+    textColor: 'text-rose-800',
+    borderColor: 'border-rose-300'
+  },
+  {
+    id: 2,
+    category: 'academic',
+    title: 'הנגשת הוראות (צ’אנקינג)',
+    content: 'משימות גדולות ומורכבות עלולות לשתק תלמידים עם קשיי קשב או חרדה. פרקו כל משימה גדולה ל-3 שלבים קטנים וברורים. במקום "כתבו עבודה", הנחו: 1. בחרו נושא, 2. כתבו 3 ראשי פרקים, 3. נסחו פסקת פתיחה.',
+    action: 'בדקו את המטלה הבאה שלכם: האם היא מפורקת לצעדים?',
+    icon: <Brain className="w-6 h-6" />,
+    color: 'from-blue-100 to-blue-200',
+    textColor: 'text-blue-800',
+    borderColor: 'border-blue-300'
+  },
+  {
+    id: 3,
+    category: 'social',
+    title: 'ערבוב מחושב',
+    content: 'עבודה קבוצתית היא הזדמנות להכלה, אך גם לחרדה חברתית. אל תתנו לתלמידים לבחור לבד קבוצות באופן קבוע (מה שמשאיר את החלשים בחוץ). צרו קבוצות הטרוגניות מראש או השתמשו בהגרלה חכמה.',
+    action: 'השבוע, חלקו את הכיתה לזוגות עבודה שאתם קבעתם מראש.',
+    icon: <Users className="w-6 h-6" />,
+    color: 'from-emerald-100 to-emerald-200',
+    textColor: 'text-emerald-800',
+    borderColor: 'border-emerald-300'
+  },
+  {
+    id: 4,
+    category: 'behavioral',
+    title: 'חוק ה-2 על 10',
+    content: 'יש לכם תלמיד שקשה להגיע אליו או שמפגין התנגדות? נסו את שיטת "2 על 10": הקדישו 2 דקות ביום, במשך 10 ימים רצופים, לשיחה אישית איתו על נושא *שאינו לימודי* (תחביבים, מוזיקה, ספורט).',
+    action: 'בחרו תלמיד אחד "מאתגר" והתחילו את האתגר מחר.',
+    icon: <Lightbulb className="w-6 h-6" />,
+    color: 'from-amber-100 to-amber-200',
+    textColor: 'text-amber-800',
+    borderColor: 'border-amber-300'
+  },
+  {
+    id: 5,
+    category: 'academic',
+    title: 'בחירה מעצימה',
+    content: 'מתבגרים זקוקים לתחושת אוטונומיה. אפשרו בחירה בתוך המטלות: "אתם יכולים להגיש את הסיכום בכתב, במצגת, או בהקלטה קולית". כשיש בחירה, המוטיבציה עולה וההתנגדות יורדת.',
+    action: 'הוסיפו אלמנט של בחירה במטלת הבית הקרובה.',
+    icon: <Brain className="w-6 h-6" />,
+    color: 'from-blue-100 to-blue-200',
+    textColor: 'text-blue-800',
+    borderColor: 'border-blue-300'
+  },
+  {
+    id: 6,
+    category: 'emotional',
+    title: 'נרמול טעויות',
+    content: 'כיתה מכילה היא כיתה שבה מותר לטעות. כשהמורה טועה ומודה בזה בקול ("אופס, טעיתי בחישוב, תודה שתיקנתם אותי"), זה נותן לגיטימציה לתלמידים המתקשים לא לפחד מכישלון.',
+    action: 'השבוע, כשתטעו (וזה יקרה), הדגישו את הטעות כהזדמנות ללמידה.',
+    icon: <Heart className="w-6 h-6" />,
+    color: 'from-rose-100 to-rose-200',
+    textColor: 'text-rose-800',
+    borderColor: 'border-rose-300'
+  },
+  {
+    id: 7,
+    category: 'social',
+    title: 'תפקיד לכל תלמיד',
+    content: 'תלמידים שמרגישים שייכים פחות מפריעים. תנו תפקידים גם לתלמידים המאתגרים (אחראי מחשב, מחלק דפים, אחראי זמן). התחושה שהכיתה זקוקה להם משנה את הדינמיקה.',
+    action: 'מנו תלמיד שקט או מופנם לתפקיד אדמיניסטרטיבי קטן בשיעור.',
+    icon: <Users className="w-6 h-6" />,
+    color: 'from-emerald-100 to-emerald-200',
+    textColor: 'text-emerald-800',
+    borderColor: 'border-emerald-300'
+  },
+  {
+    id: 8,
+    category: 'behavioral',
+    title: 'שינוי השפה: מ"למה" ל"מה"',
+    content: 'במקום לשאול תלמיד כועס "למה זרקת את התיק?" (שאלה שמעוררת התגוננות), נסו לשאול "מה קרה שהרגיז אותך?". השאלה הראשונה מחפשת אשמים, השנייה מחפשת סיבה ופתרון.',
+    action: 'שימו לב לניסוח השאלות שלכם בסיטואציות משמעת.',
+    icon: <Lightbulb className="w-6 h-6" />,
+    color: 'from-amber-100 to-amber-200',
+    textColor: 'text-amber-800',
+    borderColor: 'border-amber-300'
+  }
+];
+
+export default function InclusionTipsApp() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const [copied, setCopied] = useState(false);
+  
+  // Gemini State
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [userPrompt, setUserPrompt] = useState('');
+  const [generatedTip, setGeneratedTip] = useState(null);
+  const [showGenerator, setShowGenerator] = useState(false);
+  const [error, setError] = useState('');
+
+  const categories = [
+    { id: 'all', label: 'כל הטיפים' },
+    { id: 'emotional', label: 'רגשי' },
+    { id: 'academic', label: 'לימודי/פדגוגי' },
+    { id: 'social', label: 'חברתי' },
+    { id: 'behavioral', label: 'התנהגותי' },
+  ];
+
+  const filteredTips = filter === 'all' 
+    ? tipsData 
+    : tipsData.filter(tip => tip.category === filter);
+
+  // Reset index when filter changes to avoid out of bounds
+  React.useEffect(() => {
+    setCurrentIndex(0);
+    if (filter !== 'ai') {
+        setShowGenerator(false);
+    }
+  }, [filter]);
+
+  const currentTip = showGenerator && generatedTip ? generatedTip : filteredTips[currentIndex];
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % filteredTips.length);
+    setCopied(false);
+  };
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => (prev - 1 + filteredTips.length) % filteredTips.length);
+    setCopied(false);
+  };
+
+  const handleCopy = () => {
+    const tipToCopy = showGenerator && generatedTip ? generatedTip : currentTip;
+    if (!tipToCopy) return;
+
+    const textToCopy = `טיפ השבועי להכלה:\n*${tipToCopy.title}*\n\n${tipToCopy.content}\n\nמשימה לשבוע הקרוב:\n${tipToCopy.action}`;
+    
+    // Robust copy method for restricted iframes
+    const textArea = document.createElement("textarea");
+    textArea.value = textToCopy;
+    
+    // Make it invisible but part of DOM to allow selection
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    textArea.style.top = "0";
+    document.body.appendChild(textArea);
+    
+    textArea.focus();
+    textArea.select();
+    
+    try {
+      document.execCommand('copy');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+    
+    document.body.removeChild(textArea);
+  };
+
+  const generateTip = async () => {
+    if (!userPrompt.trim()) return;
+
+    setIsGenerating(true);
+    setError('');
+    setGeneratedTip(null);
+
+    try {
+      const apiKey = ""; // System will inject the key
+      const systemPrompt = `
+        You are an expert pedagogical consultant specializing in special education and inclusion for middle schools (ages 12-15).
+        Your goal is to generate a single, practical, and empathetic "Weekly Tip" for teachers based on a user's description of a challenge.
+        
+        Output MUST be valid JSON with the following structure:
+        {
+          "title": "Short, catchy Hebrew title (max 5 words)",
+          "content": "A concise, empathetic explanation of the tip in Hebrew (2-3 sentences). Focus on the 'why' and 'how'.",
+          "action": "A specific, actionable task for the teacher for the upcoming week in Hebrew (1 sentence). Start with an imperative verb.",
+          "category": "One of: 'emotional', 'academic', 'social', 'behavioral'"
+        }
+
+        Tone: Professional yet warm, encouraging, and practical.
+        Language: Hebrew.
+      `;
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `The teacher's challenge/request is: "${userPrompt}"` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: {
+                responseMimeType: "application/json"
+            }
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to generate tip');
+      }
+
+      const data = await response.json();
+      const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      
+      if (resultText) {
+        const parsedResult = JSON.parse(resultText);
+        
+        // Map category to styles
+        let color = 'from-indigo-100 to-indigo-200';
+        let textColor = 'text-indigo-800';
+        let borderColor = 'border-indigo-300';
+        let icon = <Sparkles className="w-6 h-6" />;
+
+        switch(parsedResult.category) {
+            case 'emotional':
+                color = 'from-rose-100 to-rose-200';
+                textColor = 'text-rose-800';
+                borderColor = 'border-rose-300';
+                icon = <Heart className="w-6 h-6" />;
+                break;
+            case 'academic':
+                color = 'from-blue-100 to-blue-200';
+                textColor = 'text-blue-800';
+                borderColor = 'border-blue-300';
+                icon = <Brain className="w-6 h-6" />;
+                break;
+            case 'social':
+                color = 'from-emerald-100 to-emerald-200';
+                textColor = 'text-emerald-800';
+                borderColor = 'border-emerald-300';
+                icon = <Users className="w-6 h-6" />;
+                break;
+            case 'behavioral':
+                color = 'from-amber-100 to-amber-200';
+                textColor = 'text-amber-800';
+                borderColor = 'border-amber-300';
+                icon = <Lightbulb className="w-6 h-6" />;
+                break;
+        }
+
+        setGeneratedTip({
+            id: 'ai-generated',
+            ...parsedResult,
+            color,
+            textColor,
+            borderColor,
+            icon
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      setError('אופס, משהו השתבש ביצירת הטיפ. נסו שנית.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 md:p-8" dir="rtl">
+      <div className="max-w-4xl mx-auto">
+        
+        {/* Header */}
+        <header className="text-center mb-10">
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+            הטיפ השבועי להכלה והשתלבות
+          </h1>
+          <p className="text-slate-500 text-lg">
+            כלים פרקטיים לצוות החינוכי בחטיבת הביניים
+          </p>
+        </header>
+
+        {/* Filter Tabs & AI Button */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <button
+              onClick={() => {
+                  setFilter('ai');
+                  setShowGenerator(true);
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 border
+                ${showGenerator
+                  ? 'bg-violet-600 text-white shadow-lg transform scale-105 border-violet-600' 
+                  : 'bg-white text-violet-600 hover:bg-violet-50 border-violet-200'}`}
+            >
+              <Sparkles className="w-4 h-4" />
+              צור טיפ אישי
+          </button>
+          <div className="w-px h-8 bg-slate-300 mx-2 hidden md:block"></div>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => {
+                  setFilter(cat.id);
+                  setShowGenerator(false);
+              }}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 
+                ${filter === cat.id && !showGenerator
+                  ? 'bg-indigo-600 text-white shadow-md transform scale-105' 
+                  : 'bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200'}`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* AI Generator Input Section */}
+        {showGenerator && (
+            <div className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-violet-100 animate-fadeIn">
+                <h3 className="text-lg font-bold text-violet-800 mb-3 flex items-center gap-2">
+                    <MessageSquarePlus className="w-5 h-5" />
+                    ספרו לי על האתגר שלכם...
+                </h3>
+                <div className="relative">
+                    <textarea
+                        value={userPrompt}
+                        onChange={(e) => setUserPrompt(e.target.value)}
+                        placeholder="לדוגמה: יש לי תלמיד שמתפרץ לדברים שלי כל הזמן, או כיתה שממש קשה לה להירגע אחרי הפסקה..."
+                        className="w-full p-4 pl-12 rounded-xl border border-slate-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none min-h-[100px] resize-none text-slate-700"
+                    />
+                    <button
+                        onClick={generateTip}
+                        disabled={isGenerating || !userPrompt.trim()}
+                        className={`absolute bottom-3 left-3 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-all
+                            ${isGenerating || !userPrompt.trim() 
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed' 
+                                : 'bg-violet-600 text-white hover:bg-violet-700 shadow-md hover:shadow-lg'}`}
+                    >
+                        {isGenerating ? (
+                            <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                חושב...
+                            </>
+                        ) : (
+                            <>
+                                <Sparkles className="w-4 h-4" />
+                                צור טיפ קסם
+                            </>
+                        )}
+                    </button>
+                </div>
+                {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+            </div>
+        )}
+
+        {/* Main Card Display */}
+        {(showGenerator && generatedTip) || (!showGenerator && filteredTips.length > 0) ? (
+          <div className="relative perspective-1000">
+            <div className={`bg-gradient-to-br ${currentTip.color} rounded-3xl shadow-xl overflow-hidden border-2 ${currentTip.borderColor} transition-all duration-500`}>
+              
+              {/* Card Header Content */}
+              <div className="p-8 md:p-12 relative">
+                {/* Decorative Icon Background */}
+                <div className="absolute top-0 left-0 p-4 opacity-10 transform -rotate-12 scale-150">
+                  {currentTip.icon}
+                </div>
+
+                <div className="flex items-center gap-3 mb-6">
+                  <div className={`p-3 bg-white rounded-2xl shadow-sm ${currentTip.textColor}`}>
+                    {currentTip.icon}
+                  </div>
+                  <span className={`text-sm font-bold uppercase tracking-wider ${currentTip.textColor} opacity-80`}>
+                     {showGenerator ? 'טיפ מותאם אישית ✨' : `טיפ מספר ${currentTip.id} • ${categories.find(c => c.id === currentTip.category)?.label}`}
+                  </span>
+                </div>
+
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6 leading-tight">
+                  {currentTip.title}
+                </h2>
+
+                <div className="relative">
+                  <Quote className={`absolute -top-4 -right-6 w-12 h-12 opacity-20 ${currentTip.textColor}`} />
+                  <p className="text-lg md:text-xl text-slate-800 leading-relaxed mb-8 font-medium relative z-10">
+                    {currentTip.content}
+                  </p>
+                </div>
+
+                {/* Action Box */}
+                <div className="bg-white/60 backdrop-blur-sm rounded-xl p-6 border border-white/50 shadow-sm">
+                  <div className="flex items-start gap-3">
+                    <div className={`mt-1 bg-white p-1 rounded-full ${currentTip.textColor}`}>
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className={`font-bold text-sm mb-1 uppercase ${currentTip.textColor}`}>
+                        משימה לשבוע הקרוב
+                      </h3>
+                      <p className="text-slate-800">
+                        {currentTip.action}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card Footer / Controls */}
+              <div className="bg-white/40 border-t border-white/20 p-4 flex justify-between items-center backdrop-blur-md">
+                
+                {/* Navigation Controls (Only for static tips) */}
+                {!showGenerator ? (
+                    <div className="flex gap-2">
+                    <button 
+                        onClick={handlePrev}
+                        className="p-2 rounded-full bg-white text-slate-700 hover:bg-slate-100 shadow-sm transition-colors border border-slate-200"
+                        title="הקודם"
+                    >
+                        <ChevronRight className="w-5 h-5" />
+                    </button>
+                    <button 
+                        onClick={handleNext}
+                        className="p-2 rounded-full bg-white text-slate-700 hover:bg-slate-100 shadow-sm transition-colors border border-slate-200"
+                        title="הבא"
+                    >
+                        <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    </div>
+                ) : (
+                    <div className="text-sm font-medium text-violet-800 flex items-center gap-2">
+                        <Sparkles className="w-4 h-4" />
+                        נוצר באמצעות AI
+                    </div>
+                )}
+
+                {!showGenerator && (
+                    <div className="text-slate-500 text-sm font-medium">
+                    {currentIndex + 1} מתוך {filteredTips.length}
+                    </div>
+                )}
+
+                <button 
+                  onClick={handleCopy}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm
+                    ${showGenerator ? 'bg-violet-600 hover:bg-violet-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>הועתק!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>העתק טקסט</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+            
+            {/* Shadow effect */}
+            <div className={`absolute -bottom-4 left-4 right-4 h-10 bg-gradient-to-r ${currentTip.color} opacity-40 blur-xl rounded-[100%] -z-10`}></div>
+          </div>
+        ) : (
+            <div className="text-center py-20 text-slate-500">
+                {showGenerator 
+                    ? (isGenerating ? 'הקסם קורה... מייצר טיפ...' : 'הקלידי את האתגר למעלה ולחצי על "צור טיפ קסם"') 
+                    : 'לא נמצאו טיפים בקטגוריה זו.'}
+            </div>
+        )}
+
+        {/* Info Footer */}
+        <div className="mt-12 text-center text-slate-400 text-sm">
+          <p>© פותח עבור רכזת הכלה והשתלבות | חטיבת הביניים</p>
+        </div>
+      </div>
+    </div>
+  );
+}
